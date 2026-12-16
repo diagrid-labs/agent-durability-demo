@@ -1,0 +1,14 @@
+# Runs the Microsoft Agent Framework agent (services/agent-maf) on this chart.
+# Use with the catalyst overlay from docs/CATALYST_SELF_HOSTED.md step 6:
+#   helm upgrade --install agent deploy/agent -f deploy/agent/values-maf.yaml -f <overlay>
+image:
+  repository: public.ecr.aws/d3f9w4q8/bank-creditor-demo/agent-maf
+  tag: "0.1.2"
+
+dapr:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 192Mi

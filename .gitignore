@@ -11,6 +11,10 @@ venv/
 .mypy_cache/
 .ruff_cache/
 
+# .NET
+bin/
+obj/
+
 # Env / secrets
 .env
 .env.*

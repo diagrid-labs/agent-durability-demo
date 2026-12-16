@@ -170,6 +170,8 @@ helm -n bank-creditor upgrade --install agent ./deploy/agent \
   --wait
 ```
 
+To run the Microsoft Agent Framework agent instead, use its own namespace and Diagrid project, and add `-f ./deploy/agent/values-maf.yaml` before the overlay. On the MCP chart, point `agent.httpBase` and `postgres.host` at that namespace and set `deploymentLabel`. It doesn't need `--enable-agent-infrastructure`: `diagrid agent create` adds the one store it uses, `agent-registry`.
+
 The chart defaults to `stateStore.componentName: agent-memory` and `stateStore.create: false` — matches what Diagrid auto-provisions. No `--set stateStore.*` overrides needed. (Note: the agent code doesn't read this store directly — durability comes entirely from Dapr Workflow activity persistence. `stateStore.create` still controls whether `templates/component-state.yaml` renders the in-cluster CRD, so it stays load-bearing for a non-Diagrid chart deploy.)
 
 ### Azure-specific bits in the charts
