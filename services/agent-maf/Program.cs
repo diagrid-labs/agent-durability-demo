@@ -1,7 +1,12 @@
+using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using BankCreditor.AgentMaf;
 using Dapr.Workflow;
 using Diagrid.AI.Microsoft.AgentFramework.Hosting;
+
+// Die on the spot when the pod is killed. By default .NET keeps working through
+// the 30s grace period, so the demo's pod failure would look like nothing happened.
+using var sigterm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, _ => Environment.Exit(143));
 
 var builder = WebApplication.CreateBuilder(args);
 
