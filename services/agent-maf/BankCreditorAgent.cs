@@ -10,9 +10,10 @@ public static class BankCreditorAgent
 {
     public const string Name = "bank-creditor";
 
-    // Paces the demo so a run stays watchable on stage — without it 100 credits
-    // clear in a couple seconds, too fast to trigger and observe chaos mid-run.
-    private static readonly TimeSpan CreditPace = TimeSpan.FromSeconds(0.3);
+    // Paces the demo so a run stays watchable on stage. Longer than the Python
+    // agents' 0.3s because each step here has less overhead: a run takes about
+    // 75s, the same as theirs, which leaves time to inject chaos.
+    private static readonly TimeSpan CreditPace = TimeSpan.FromSeconds(0.7);
 
     public static AIAgent Build()
     {
