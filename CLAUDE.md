@@ -28,6 +28,11 @@ services/agent-langgraph/agent_worker/  Dapr workflow worker (LangGraph via diag
   stub_llm.py                 deterministic stub for STUB_LLM=true
   mcp_client.py               MCP client — calls tools through Diagrid's MCP proxy, not the mcp Service directly
 
+services/agent-maf/           The same agent in C# on Microsoft Agent Framework (Diagrid.AI.Microsoft.AgentFramework)
+  BankCreditorWorkflow.cs     one per account; runs the agent as a child workflow, 10 credits a turn
+  BankCreditorAgent.cs        the agent and its credit_next tool
+  StubChatClient.cs           deterministic stub, as an IChatClient
+
 deploy/                       Helm charts: agent, mcp, postgres, ingress
 local/                        compose.yaml + init.sql for laptop-only loop
 ```
@@ -73,6 +78,12 @@ UI: `http://<host>/index.html` (or `localhost:9000` locally — same origin, no 
 **`DaprWorkflowGraphRunner` builds its own `WorkflowRuntime` with no concurrency knobs exposed**, and there's no `AGENT_STATE_STORE` env var — durability comes entirely from Dapr Workflow activity persistence. `stateStore.componentName` in `deploy/agent/values.yaml` still matters for non-Diagrid chart deploys (`stateStore.create: true`).
 
 **LangSmith tracing is env-only** — `diagrid.agent.langgraph` sends traces when `LANGSMITH_TRACING=true` (agent chart `langsmith.enabled`); the only tracing code in the agent is the `pod` metadata on the `credit_next` call. The root `LangGraph` trace shows as finished right after `/schedule-one`, because `_schedule` closes the `run_async` generator after the first event and the SDK closes the root trace in its `finally`; the SDK sets the real end time again when the workflow completes. Child runs keep arriving in between.
+
+**`Diagrid.AI.Microsoft.AgentFramework` (1.2.1) stops an agent run after 20 model calls**, as a hardcoded constant, and the run still reports success. `services/agent-maf` therefore credits 10 at a time and `BankCreditorWorkflow` loops. Keep `CreditsPerTurn` below 20.
+
+**In that package's 1.2.1, a tool that throws fails the whole run**, so `credit_next` in `services/agent-maf` returns `{"error": ...}` instead and the stub calls it again. dotnet-ai#109 changes this after 1.2.1.
+
+**The MAF agent exits at once on SIGTERM, on purpose.** .NET otherwise keeps working through the 30s grace period, and accounts stall half a minute after the Pod failure click instead of at it.
 
 **The replenisher lives on the MCP server, not the agent.** `Replenisher` in `services/mcp/mcp_server/replenisher.py` owns the loop and calls agent's `/schedule-one`.
 

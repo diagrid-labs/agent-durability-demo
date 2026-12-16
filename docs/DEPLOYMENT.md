@@ -173,7 +173,9 @@ docker buildx build --platform linux/amd64 \
 helm upgrade mcp deploy/mcp -n $NS --reset-then-reuse-values --set image.tag=$TAG
 ```
 
-(Agent: same pattern with the `services/agent-langgraph` build context, pushed as `$REGISTRY/agent`, then `helm upgrade agent deploy/agent`. The plain variant is `services/agent-plain` → `$REGISTRY/agent-plain`.)
+(Agent: same pattern with the `services/agent-langgraph` build context, pushed as `$REGISTRY/agent`, then `helm upgrade agent deploy/agent`. The plain variant is `services/agent-plain` → `$REGISTRY/agent-plain`, and the Microsoft Agent Framework one is `services/agent-maf` → `$REGISTRY/agent-maf`, with its tag in `deploy/agent/values-maf.yaml`.)
+
+A rolling update can leave both agent pods in the same zone, which spoils the zone failure demo. Check with `kubectl -n $NS get pods -o wide`; if they share a node, delete one and its replacement lands in the other zone.
 
 ### Tear down
 
