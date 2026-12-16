@@ -10,9 +10,7 @@ public static class BankCreditorAgent
 {
     public const string Name = "bank-creditor";
 
-    // Paces the demo so a run stays watchable on stage. Longer than the Python
-    // agents' 0.3s because each step here has less overhead: a run takes about
-    // 75s, the same as theirs, which leaves time to inject chaos.
+    // Paces the demo so a run takes about 75s, which leaves time to inject chaos.
     private static readonly TimeSpan CreditPace = TimeSpan.FromSeconds(0.7);
 
     public static AIAgent Build()
@@ -43,8 +41,7 @@ public static class BankCreditorAgent
         }
         catch (Exception e)
         {
-            // Hand the error back as a result so the agent tries again. An
-            // exception would fail the whole run in Diagrid.AI.Microsoft.AgentFramework 1.2.1.
+            // Hand the error back as a result so the agent tries again.
             return JsonSerializer.SerializeToElement(new { error = e.Message });
         }
         finally

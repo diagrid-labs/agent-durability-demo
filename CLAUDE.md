@@ -79,9 +79,9 @@ UI: `http://<host>/index.html` (or `localhost:9000` locally — same origin, no 
 
 **LangSmith tracing is env-only** — `diagrid.agent.langgraph` sends traces when `LANGSMITH_TRACING=true` (agent chart `langsmith.enabled`); the only tracing code in the agent is the `pod` metadata on the `credit_next` call. The root `LangGraph` trace shows as finished right after `/schedule-one`, because `_schedule` closes the `run_async` generator after the first event and the SDK closes the root trace in its `finally`; the SDK sets the real end time again when the workflow completes. Child runs keep arriving in between.
 
-**`Diagrid.AI.Microsoft.AgentFramework` (1.2.1) stops an agent run after 20 model calls**, as a hardcoded constant, and the run still reports success. `services/agent-maf` therefore credits 10 at a time and `BankCreditorWorkflow` loops. Keep `CreditsPerTurn` below 20.
+**`Diagrid.AI.Microsoft.AgentFramework` stops an agent run after 20 model calls**, as a hardcoded constant, and the run still reports success. `services/agent-maf` therefore credits 10 at a time and `BankCreditorWorkflow` loops. Keep `CreditsPerTurn` below 20.
 
-**In that package's 1.2.1, a tool that throws fails the whole run**, so `credit_next` in `services/agent-maf` returns `{"error": ...}` instead and the stub calls it again. dotnet-ai#109 changes this after 1.2.1.
+**`credit_next` in `services/agent-maf` returns `{"error": ...}` instead of throwing**, so the agent calls it again. Don't let it throw: that can fail the whole run.
 
 **The MAF agent exits at once on SIGTERM, on purpose.** .NET otherwise keeps working through the 30s grace period, and accounts stall half a minute after the Pod failure click instead of at it.
 

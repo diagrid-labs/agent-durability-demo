@@ -8,8 +8,6 @@ image:
 dapr:
   enabled: false
 
-# The demo cluster's agents nodepool is nearly fully reserved. Asking for the
-# default 200m would leave no room for a rolling update of any demo's agents.
 resources:
   requests:
     cpu: 50m
